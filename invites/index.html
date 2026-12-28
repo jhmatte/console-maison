@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dps7OmsloQ+UWew+Eji82cYc0wzPTXB+5p5rFi6ffmI='; style-src 'unsafe-inline'; connect-src https://console-invites-default-rtdb.firebaseio.com; img-src https://*.scdn.co https://*.spotifycdn.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Ajoute ta chanson</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07090f">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:#07090f}
+body{margin:0 auto;max-width:560px;min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));color:#f3f4f8;font:400 16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:linear-gradient(#151a26,#07090f 320px);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+h1{font-size:28px;line-height:1.15;font-weight:700;margin:0;letter-spacing:-.01em}
+h2{font-size:18px;font-weight:600;margin:30px 0 4px}
+p{margin:6px 0 0;color:#aab1c0}
+.go{border:0;border-radius:14px;min-height:50px;padding:0 20px;font-weight:700;color:#1c0b02;background:linear-gradient(#ffa14d,#f7690c)}
+.go:active,.aj:active{filter:brightness(1.2)}
+:focus-visible{outline:3px solid #ffd2a0;outline-offset:2px}
+#porte{padding-top:14vh;display:grid;gap:12px}
+#jo{display:flex;gap:14px;align-items:center;margin-top:18px}
+#jo img,#jo i{width:84px;height:84px;border-radius:12px;background:#ffffff14;object-fit:cover;display:block;box-shadow:0 8px 24px #0009}
+#jo small{display:block;color:#ff9a52;font-size:14px;font-weight:600}
+#jo b{display:block;font-size:20px;line-height:1.2;font-weight:650;overflow-wrap:anywhere}#jo span{color:#aab1c0}
+form.r{position:sticky;top:0;z-index:2;display:flex;gap:8px;margin:20px -16px 0;padding:10px 16px;background:#0d111b}
+#q{height:50px;border-radius:14px;border:1px solid #ffffff2e;background:#05070c;padding:0 14px;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:#8d95a6}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff14}
+li img,li i{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#ffffff14;display:block}
+li b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}li small{display:block;color:#aab1c0;font-size:14px;overflow-wrap:anywhere}
+.aj{border:0;border-radius:12px;min-height:44px;width:104px;padding:0 6px;font-weight:600;background:#262b38;box-shadow:inset 0 0 0 1px #ffffff24}
+.aj:disabled{color:#ffb37a;background:none;box-shadow:none}
+#jo>i,#jo>img,li>i,li>img,li>small,.aj,.r .go{flex:none}#jo>div,li>div,#q{flex:1}
+.r .go{width:120px;padding:0}
+.mo{color:#ff9a52;font-weight:600}
+#ms{min-height:22px;color:#aab1c0}#ms.er,#pe{color:#ffb4a3}
+#dit{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));margin:auto;max-width:520px;padding:14px 16px;border-radius:14px;background:#262b38;box-shadow:0 12px 40px #000c,inset 0 0 0 1px #ffffff33;font-weight:600;text-align:center;opacity:0;transform:translateY(20px);transition:.2s;pointer-events:none}
+#dit.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="porte" hidden><h1 id="pt"></h1><p id="pe" role="alert"></p></section>
+<main id="salle" hidden>
+<h1>Ajoute ta chanson</h1>
+<div id="jo"><i></i><div><small></small><b></b><span></span></div></div>
+<form class="r" role="search"><input id="q" type="search" placeholder="Titre ou artiste" aria-label="Titre ou artiste" autocomplete="off" autocorrect="off" enterkeyhint="search" maxlength="120"><button class="go">Chercher</button></form>
+<p id="ms" role="status"></p>
+<ul id="re"></ul>
+<h2>À suivre</h2><p id="vi"></p><ul id="fi"></ul>
+</main>
+<div id="dit" role="status"></div>
+<script>"use strict";
+// La page des invités par Internet. Elle ne sait rien de la maison : elle dépose une demande dans la boîte et lit la réponse.
+const B = "https://console-invites-default-rtdb.firebaseio.com", $ = i => document.getElementById(i), esc = x => String(x ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), mm = d => d ? Math.floor(d / 60) + ":" + String(d % 60).padStart(2, "0") : "";
+const dors = ms => new Promise(f => setTimeout(f, ms)), hasard = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const garde = { lis(k) { try { return sessionStorage.getItem(k) || ""; } catch { return ""; } }, mets(k, v) { try { sessionStorage.setItem(k, v); } catch { } } };
+let K = garde.lis("k"), T = garde.lis("t"), L = [], vu = "", ju = "", mu = 0, no = 0, bat = { b: 0, t: Date.now() }, muet = 0;
+const dire = x => { $("dit").textContent = x; $("dit").classList.add("on"); clearTimeout(dire.t); dire.t = setTimeout(() => $("dit").classList.remove("on"), 4500); };
+const im = a => /^https:\/\/([\w-]+\.)*(scdn\.co|spotifycdn\.com)\/[\w\/.-]+$/.test(a || "") ? '<img alt="" src="' + esc(a) + '">' : "<i></i>";
+const porte = (t, m) => { $("salle").hidden = true; $("porte").hidden = false; $("pt").textContent = t; $("pe").textContent = m; };
+class Ferme extends Error { }
+async function lis(ch) { const r = await fetch(`${B}/s/${K}/${ch}.json`, { cache: "no-store", credentials: "omit" }); if (r.status === 401) throw new Ferme(); if (!r.ok) throw Error("boîte " + r.status); return r.json(); }
+// une demande a sa case (a à j), son numéro, et sa réponse arrive dans la même case
+async function va(t, x, trop) {
+  const i = hasard(6), corps = JSON.stringify(JSON.stringify({ t, x, i })); let c = "", net = 0;
+  for (let k = 0; k < 10 && !c; k++) { const n = "abcdefghij"[no++ % 10]; let r; try { r = await fetch(`${B}/s/${K}/d/${T}/${n}.json?print=silent`, { method: "PUT", body: corps, cache: "no-store", credentials: "omit" }); } catch { if (++net > 1) throw Error("Pas de réseau. Vérifie ton Wi-Fi ou tes données."); await dors(800); continue; } if (r.ok) c = n; else if (r.status !== 401) throw Error("Ça n'a pas marché. Réessaie dans un instant."); else if (k === 0) await lis("e"); }
+  if (!c) throw Error("Attends la réponse d'avant.");
+  for (const fin = Date.now() + 25000; Date.now() < fin;) { await dors(700); let o = null; try { o = JSON.parse(await lis("r/" + T + "/" + c)); } catch (e) { if (e instanceof Ferme) throw e; } if (o && o.i === i) { if (o.c !== 200) throw Error(o.j && o.j.m || "Ça n'a pas marché."); return o.j; } }
+  throw Error(trop);
+}
+const fini = () => porte("C'est fermé", "La page des chansons n'est plus ouverte. Demande à ton hôte de te montrer un nouveau code.");
+const rate = (e, f) => e instanceof Ferme ? fini() : f(e.message);
+async function relis() {
+  if (!K) return;
+  try {
+    const e = JSON.parse(await lis("e")), t = e.t, q = e.q || []; $("porte").hidden = true; $("salle").hidden = false; mu = 0;
+    if (e.b !== bat.b) bat = { b: e.b, t: Date.now() }; const dort = Date.now() - bat.t > 180000; if (dort && !muet) dire("La console ne répond plus depuis quelques minutes."); muet = dort;
+    const j = JSON.stringify([t, e.pret]); if (j !== ju) { ju = j; $("jo").innerHTML = im(t && t.art) + "<div><small>" + (t && t.j ? "Joue maintenant" : "") + "</small><b>" + esc(!e.pret ? "La musique n'est pas prête" : t && t.ti || "Rien ne joue") + "</b><span>" + esc(t && t.ar || "") + "</span></div>"; }
+    const k = JSON.stringify([q, e.al]); if (k !== vu) { vu = k; $("vi").textContent = q.length ? e.al ? "L'ordre est aléatoire." : "" : "Rien encore."; $("fi").innerHTML = q.map(x => "<li>" + im(x.art) + "<div><b>" + esc(x.ti) + "</b><small>" + (x.moi ? '<span class="mo">Ajoutée</span> · ' : "") + esc(x.ar) + "</small></div><small>" + mm(x.d) + "</small></li>").join(""); }
+    if (e.pret) $("q").placeholder = e.sp ? "Titre ou artiste" : "Lien d'une chanson Spotify";
+  } catch (e) { if (e instanceof Ferme) return fini(); if (++mu === 3) dire("Pas de réseau. Vérifie ton Wi-Fi ou tes données."); if (mu >= 1 && $("salle").hidden) porte("Un instant", "La page n'arrive pas à se charger. Elle réessaie toute seule."); }
+}
+document.querySelector("form.r").addEventListener("submit", async e => {
+  e.preventDefault(); const q = $("q").value.trim(); if (!q) { L = []; $("re").innerHTML = ""; $("ms").textContent = ""; return; } $("q").blur(); $("ms").className = ""; $("ms").textContent = "Je cherche...";
+  const moi = va.c = (va.c || 0) + 1; let l = [], m = "", er = 0; try { l = (await va("c", q, "La console ne répond pas. Réessaie dans un instant.")).l || []; m = l.length ? "" : "Rien trouvé. Essaie avec l'artiste."; } catch (x) { if (x instanceof Ferme) return fini(); m = x.message; er = 1; } if (moi !== va.c) return;
+  L = l; $("ms").textContent = m; $("ms").className = er ? "er" : "";
+  $("re").innerHTML = L.map((x, i) => "<li>" + im(x.art) + "<div><b>" + esc(x.ti) + "</b><small>" + [esc(x.ar), mm(x.d)].filter(Boolean).join(" · ") + '</small></div><button class="aj" type="button" data-i="' + i + '" aria-label="Ajouter ' + esc(x.ti) + '">Ajouter</button></li>').join("");
+});
+$("re").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return; const x = L[b.dataset.i]; b.disabled = true; b.textContent = "J'ajoute...";
+  try { dire((await va("a", x.id, "Pas de réponse. Regarde dans « À suivre » avant de réessayer.")).m || "Ajoutée."); b.textContent = "Ajoutée"; relis(); } catch (x) { rate(x, dire); b.disabled = false; b.textContent = "Ajouter"; }
+});
+const h = location.hash.slice(1); if (/^[\w-]{22}$/.test(h)) { if (h !== K) { K = h; T = ""; } history.replaceState(null, "", location.pathname); garde.mets("k", K); }
+if (!/^[\w-]{22}$/.test(K)) { K = ""; porte("Balaie le code", "Cette page s'ouvre avec le code affiché sur la console, à la maison."); } else { if (!T) garde.mets("t", T = hasard(16)); relis().then(() => { if (!$("salle").hidden) va("b", "", "").catch(() => { }); }); }
+setInterval(() => { if (!document.hidden && $("pt").textContent !== "C'est fermé") relis(); }, 4000); document.addEventListener("visibilitychange", () => { if (!document.hidden) relis(); });
+</script>
+</body>
+</html>
